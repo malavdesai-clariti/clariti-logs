@@ -1,0 +1,19 @@
+# Optional: ship container stdout/stderr directly to Loki via Docker logging driver.
+# Requires on the Docker host:
+#   docker plugin install grafana/loki-docker-driver:latest --alias loki --grant-all-permissions
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.loki-logging.yml up -d
+
+services:
+  scraper-api:
+    logging:
+      driver: loki
+      options:
+        loki-url: ${LOKI_PUSH_URL:-http://host.docker.internal:3100/loki/api/v1/push}
+        loki-labels: >-
+          project=clariti-rpa,
+          service=api,
+          env=${ENVIRONMENT:-production}
+        loki-retries: "2"
+        loki-batch-size: "400"

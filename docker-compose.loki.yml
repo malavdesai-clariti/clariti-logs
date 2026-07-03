@@ -1,0 +1,21 @@
+# Enable direct API -> Loki log streaming on the same Docker host.
+#
+# 1) Start Loki stack first:
+#      cd grafana-loki && docker compose up -d
+# 2) Start API with this override:
+#      docker compose -f docker-compose.yml -f docker-compose.loki.yml up -d
+#
+# For Loki on a remote server, set LOKI_URL to its reachable address instead.
+
+services:
+  scraper-api:
+    environment:
+      LOKI_ENABLED: "true"
+      LOKI_URL: ${LOKI_URL:-http://loki:3100}
+    networks:
+      - loki-stack
+
+networks:
+  loki-stack:
+    external: true
+    name: loki-stack
