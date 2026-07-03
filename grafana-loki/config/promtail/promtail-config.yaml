@@ -1,0 +1,47 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+  log_level: info
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+    tenant_id: default
+
+scrape_configs:
+  # clariti-rpa file logs (default mount: /sources/clariti-rpa)
+  - job_name: clariti-rpa-files
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: clariti-rpa
+          project: clariti-rpa
+          service: api
+          env: ${ENVIRONMENT:-development}
+          __path__: /sources/clariti-rpa/*.log
+
+  # Add more projects by copying this block and mounting another directory
+  # in docker-compose.yml under /sources/<project-name>.
+  #
+  # - job_name: other-project-files
+  #   static_configs:
+  #     - targets: [localhost]
+  #       labels:
+  #         job: other-project
+  #         project: other-project
+  #         env: ${ENVIRONMENT:-development}
+  #         __path__: /sources/other-project/*.log
+
+  # Docker container logs (Linux only — requires docker socket mount)
+  # - job_name: docker-containers
+  #   docker_sd_configs:
+  #     - host: unix:///var/run/docker.sock
+  #       refresh_interval: 5s
+  #   relabel_configs:
+  #     - source_labels: [__meta_docker_container_name]
+  #       regex: /(.*)
+  #       target_label: container
+  #     - source_labels: [__meta_docker_container_log_stream]
+  #       target_label: stream

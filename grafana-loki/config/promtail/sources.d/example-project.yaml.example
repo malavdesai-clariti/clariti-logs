@@ -1,0 +1,15 @@
+# Example: add another project's log source
+#
+# 1. Mount logs in docker-compose.yml:
+#    - /path/to/my-service/logs:/sources/my-service:ro
+#
+# 2. Copy this block into config/promtail/promtail-config.yaml under scrape_configs:
+
+# - job_name: my-service-files
+#   static_configs:
+#     - targets: [localhost]
+#       labels:
+#         job: my-service
+#         project: my-service
+#         env: ${ENVIRONMENT:-development}
+#         __path__: /sources/my-service/*.log
